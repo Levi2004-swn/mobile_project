@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calico — Track</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="app-scroll">
+    <div class="topbar">
+      <h1 style="font-size:20px;" data-i18n="page_track">Track food</h1>
+      <div style="display:flex; gap:8px;">
+        <a href="favorites.html" class="icon-btn" aria-label="Favorites">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/></svg>
+        </a>
+        <a href="history.html" class="icon-btn" aria-label="Food history">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </a>
+        <a href="scan.html" class="icon-btn" aria-label="Scan food">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2M8 12h8"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="chip-group" id="mealTabs" style="margin-bottom:14px;">
+        <div class="chip is-active" data-meal="Breakfast">Breakfast</div>
+        <div class="chip" data-meal="Lunch">Lunch</div>
+        <div class="chip" data-meal="Dinner">Dinner</div>
+        <div class="chip" data-meal="Snack">Snack</div>
+        <div class="chip" data-meal="Drink">Drink</div>
+      </div>
+
+      <div class="field" style="margin-bottom:10px;">
+        <input type="text" id="foodSearch" placeholder="Type a food, e.g. Mohinga, rice, curry…">
+      </div>
+
+      <div class="scroll-row" id="categoryRow"></div>
+
+      <div class="toggle-row" style="border:none; padding:2px 0 10px;">
+        <div><div class="t-name" style="font-size:13px;">Restaurant / street-food mode</div><div class="t-sub">Show only common restaurant &amp; street-food orders</div></div>
+        <label class="switch"><input type="checkbox" id="restaurantModeToggle"><span class="track"></span></label>
+      </div>
+
+      <div class="section-label">Myanmar food database</div>
+      <div class="card" id="resultsCard">
+        <ul id="resultsList"></ul>
+      </div>
+
+      <!-- Quantity / add-or-edit panel -->
+      <div class="card" id="qtyPanel" style="display:none; border-color:var(--jade);">
+        <div class="card-title">
+          <h3 id="qtyFoodName">Food</h3>
+          <span class="see-all" id="qtyFoodMm"></span>
+        </div>
+        <p class="muted" id="qtyServing" style="margin-bottom:12px;"></p>
+        <div class="stat-row" style="margin-bottom:12px;">
+          <div class="stat-pill"><span class="lbl">Protein</span><span class="val num" id="qtyProtein">0g</span></div>
+          <div class="stat-pill"><span class="lbl">Carbs</span><span class="val num" id="qtyCarbs">0g</span></div>
+          <div class="stat-pill"><span class="lbl">Fat</span><span class="val num" id="qtyFat">0g</span></div>
+          <div class="stat-pill"><span class="lbl">Fiber</span><span class="val num" id="qtyFiber">0g</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:6px;">
+          <button class="icon-btn" id="qtyMinus">−</button>
+          <span class="num" id="qtyValue" style="font-size:18px; min-width:24px; text-align:center;">1</span>
+          <button class="icon-btn" id="qtyPlus">+</button>
+          <span class="muted" style="margin-left:auto;">= <span class="num" id="qtyKcal">0</span> kcal</span>
+        </div>
+
+        <div id="altSuggestion" style="display:none; margin-top:10px; padding:10px 12px; background:var(--sand); border-radius:12px;">
+          <p style="font-size:12.5px; font-weight:700; color:var(--jade-dark); margin-bottom:4px;">Lighter alternative</p>
+          <p class="muted" id="altText" style="margin-bottom:8px;"></p>
+          <button class="btn btn-outline btn-sm" id="altSwapBtn">Use this instead</button>
+        </div>
+
+        <div class="field-row" style="margin-top:14px;">
+          <button class="btn btn-ghost" id="qtyCancel">Cancel</button>
+          <button class="btn btn-primary" id="qtyAdd">Add to log</button>
+        </div>
+      </div>
+
+      <div class="section-label">
+        Logged today — <span id="mealLabel">Breakfast</span>
+      </div>
+      <div class="field-row" style="margin-bottom:10px;">
+        <button class="btn btn-outline btn-sm" id="copyYesterdayBtn">Copy yesterday's meal</button>
+        <button class="btn btn-outline btn-sm" id="saveFavMealBtn">Save as favorite meal</button>
+      </div>
+      <div class="card">
+        <ul id="loggedList"></ul>
+        <p class="muted" id="loggedEmpty" style="padding:8px 0; display:none;">Nothing logged for this meal yet — tap a food above, or reuse a favorite meal below.</p>
+      </div>
+
+      <div id="favMealsSection" style="display:none;">
+        <div class="section-label">Your favorite meals</div>
+        <div class="card"><ul id="favMealsList"></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+        <span data-i18n="nav_home">Home</span>
+      </a>
+      <a href="track.html" class="nav-item" data-page="track.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+        <span data-i18n="nav_track">Track</span>
+      </a>
+      <a href="scan.html" class="nav-item nav-scan" data-page="scan.html">
+        <span class="scan-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#0A3D33" stroke-width="2"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2M8 12h8"/></svg></span>
+        <span data-i18n="nav_scan">Scan</span>
+      </a>
+      <a href="progress.html" class="nav-item" data-page="progress.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M11 19V4M18 19v-6"/></svg>
+        <span data-i18n="nav_progress">Progress</span>
+      </a>
+      <a href="profile.html" class="nav-item" data-page="profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span data-i18n="nav_profile">Profile</span>
+      </a>
+    </nav>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+let currentMeal = 'Breakfast';
+let currentCategory = 'All';
+let restaurantMode = false;
+let currentFood = null;
+let currentQty = 1;
+let editingId = null; // set when the qty panel is editing an existing logged item
+
+document.getElementById('categoryRow').innerHTML = CalicoCategories.map(c =>
+  `<div class="chip ${c==='All'?'is-active':''}" data-cat="${c}">${c}</div>`
+).join('');
+document.querySelectorAll('#categoryRow .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#categoryRow .chip').forEach(c=>c.classList.remove('is-active'));
+    chip.classList.add('is-active');
+    currentCategory = chip.dataset.cat;
+    renderResults(document.getElementById('foodSearch').value);
+  });
+});
+
+function isFav(name){ return CalicoStore.load().favoriteFoods.includes(name); }
+
+function renderResults(filter){
+  const q = (filter||'').toLowerCase().trim();
+  const items = CalicoFoods.filter(f =>
+    (currentCategory === 'All' || f.category === currentCategory) &&
+    (!restaurantMode || f.restaurant) &&
+    (!q || f.name.toLowerCase().includes(q))
+  );
+  document.getElementById('resultsList').innerHTML = items.map(f => {
+    const idx = CalicoFoods.indexOf(f);
+    return `
+    <li class="ledger-item">
+      <div class="ledger-emoji" data-idx="${idx}" style="cursor:pointer;">${f.emoji}</div>
+      <div class="ledger-mid" data-idx="${idx}" style="cursor:pointer;">
+        <div class="name">${f.name}${f.restaurant ? ' <span class=\"badge-gold\" style=\"font-size:9.5px; padding:2px 6px; border-radius:8px; margin-left:4px;\">Restaurant</span>' : ''}</div>
+        <div class="meta">${f.name_mm} · ${f.serving}</div>
+      </div>
+      <div class="ledger-kcal">${f.kcal} <small>kcal</small></div>
+      <button class="fav-btn ${isFav(f.name)?'is-fav':''}" data-fav="${f.name}" aria-label="Save favorite">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/></svg>
+      </button>
+    </li>`;
+  }).join('') || `<p class="muted" style="padding:8px 0;">No ${restaurantMode ? 'restaurant/street-food ' : ''}foods match — try another name or category.</p>`;
+
+  document.querySelectorAll('#resultsList [data-idx]').forEach(el=>{
+    el.addEventListener('click', ()=> openQtyPanel(CalicoFoods[Number(el.dataset.idx)]));
+  });
+  document.querySelectorAll('#resultsList [data-fav]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      CalicoStore.toggleFavoriteFood(btn.dataset.fav);
+      renderResults(document.getElementById('foodSearch').value);
+    });
+  });
+}
+document.getElementById('restaurantModeToggle').addEventListener('change', (e)=>{
+  restaurantMode = e.target.checked;
+  renderResults(document.getElementById('foodSearch').value);
+});
+
+function openQtyPanel(food, editId, existingQty){
+  currentFood = food;
+  currentQty = existingQty || 1;
+  editingId = editId || null;
+  document.getElementById('qtyFoodName').textContent = food.name;
+  document.getElementById('qtyFoodMm').textContent = food.name_mm || '';
+  document.getElementById('qtyServing').textContent = 'Serving: ' + food.serving;
+  document.getElementById('qtyAdd').textContent = editId ? 'Save changes' : 'Add to log';
+  updateQtyKcal();
+  const alt = calicoFindAlternative(food);
+  const altBox = document.getElementById('altSuggestion');
+  if(alt){
+    document.getElementById('altText').textContent = `${alt.name} — ${alt.kcal} kcal (${food.kcal - alt.kcal} kcal less per serving)`;
+    altBox.style.display = 'block';
+    document.getElementById('altSwapBtn').onclick = ()=> openQtyPanel(alt, editId, currentQty);
+  } else {
+    altBox.style.display = 'none';
+  }
+  document.getElementById('qtyPanel').style.display = 'block';
+  document.getElementById('qtyPanel').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function updateQtyKcal(){
+  document.getElementById('qtyValue').textContent = currentQty;
+  document.getElementById('qtyKcal').textContent = Math.round(currentFood.kcal * currentQty);
+  document.getElementById('qtyProtein').textContent = Math.round((currentFood.protein||0) * currentQty) + 'g';
+  document.getElementById('qtyCarbs').textContent = Math.round((currentFood.carbs||0) * currentQty) + 'g';
+  document.getElementById('qtyFat').textContent = Math.round((currentFood.fat||0) * currentQty) + 'g';
+  document.getElementById('qtyFiber').textContent = Math.round((currentFood.fiber||0) * currentQty) + 'g';
+}
+document.getElementById('qtyMinus').addEventListener('click', ()=>{ if(currentQty>1){ currentQty--; updateQtyKcal(); }});
+document.getElementById('qtyPlus').addEventListener('click', ()=>{ currentQty++; updateQtyKcal(); });
+document.getElementById('qtyCancel').addEventListener('click', ()=>{ document.getElementById('qtyPanel').style.display='none'; });
+document.getElementById('qtyAdd').addEventListener('click', ()=>{
+  const payload = {
+    name: currentFood.name, name_mm: currentFood.name_mm, emoji: currentFood.emoji,
+    meal: currentMeal, qty: currentQty,
+    kcal: Math.round(currentFood.kcal*currentQty),
+    protein: Math.round(currentFood.protein*currentQty),
+    carbs: Math.round(currentFood.carbs*currentQty),
+    fat: Math.round(currentFood.fat*currentQty)
+  };
+  if(editingId){ CalicoStore.updateMeal(editingId, payload); }
+  else { CalicoStore.addMeal(payload); }
+  document.getElementById('qtyPanel').style.display='none';
+  renderLogged();
+});
+
+document.getElementById('foodSearch').addEventListener('input', (e)=> renderResults(e.target.value));
+
+document.querySelectorAll('#mealTabs .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#mealTabs .chip').forEach(c=>c.classList.remove('is-active'));
+    chip.classList.add('is-active');
+    currentMeal = chip.dataset.meal;
+    document.getElementById('mealLabel').textContent = currentMeal;
+    renderLogged();
+  });
+});
+
+function renderLogged(){
+  const state = CalicoStore.load();
+  const meals = (state.meals[CalicoStore.today()] || []).filter(m => m.meal === currentMeal);
+  const list = document.getElementById('loggedList');
+  if(meals.length === 0){
+    list.innerHTML = '';
+    document.getElementById('loggedEmpty').style.display = 'block';
+  } else {
+    document.getElementById('loggedEmpty').style.display = 'none';
+    list.innerHTML = meals.map(m => `
+      <li class="ledger-item">
+        <div class="ledger-emoji" data-editid="${m.id}" style="cursor:pointer;">${m.emoji}</div>
+        <div class="ledger-mid" data-editid="${m.id}" style="cursor:pointer;">
+          <div class="name">${m.name}${m.qty && m.qty !== 1 ? ' × '+m.qty : ''}</div>
+          <div class="meta">${m.time} · tap to edit</div>
+        </div>
+        <div class="ledger-kcal">${m.kcal} <small>kcal</small></div>
+        <button class="icon-btn" style="width:30px;height:30px;" data-del="${m.id}">✕</button>
+      </li>
+    `).join('');
+    list.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{ CalicoStore.removeMeal(Number(btn.dataset.del)); renderLogged(); });
+    });
+    list.querySelectorAll('[data-editid]').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        const id = Number(el.dataset.editid);
+        const m = meals.find(x=>x.id===id);
+        const foodRef = CalicoFoods.find(f=>f.name===m.name) || { ...m, kcal: m.kcal/(m.qty||1), protein:m.protein/(m.qty||1), carbs:m.carbs/(m.qty||1), fat:m.fat/(m.qty||1) };
+        openQtyPanel(foodRef, id, m.qty || 1);
+      });
+    });
+  }
+  renderFavMeals();
+}
+
+document.getElementById('copyYesterdayBtn').addEventListener('click', ()=>{
+  CalicoStore.duplicateMealsFrom(CalicoStore.dateOffset(1), currentMeal);
+  renderLogged();
+});
+
+document.getElementById('saveFavMealBtn').addEventListener('click', ()=>{
+  const state = CalicoStore.load();
+  const meals = (state.meals[CalicoStore.today()] || []).filter(m => m.meal === currentMeal);
+  if(meals.length === 0) return;
+  const name = prompt('Name this favorite meal', currentMeal + ' combo');
+  if(!name) return;
+  CalicoStore.saveFavoriteMeal(name, currentMeal, meals.map(({id, time, ...rest}) => rest));
+  renderFavMeals();
+});
+
+function renderFavMeals(){
+  const state = CalicoStore.load();
+  const favs = state.favoriteMeals.filter(fm => fm.meal === currentMeal);
+  const section = document.getElementById('favMealsSection');
+  if(favs.length === 0){ section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  document.getElementById('favMealsList').innerHTML = favs.map(fm => `
+    <li class="ledger-item">
+      <div class="ledger-emoji">⭐</div>
+      <div class="ledger-mid">
+        <div class="name">${fm.name}</div>
+        <div class="meta">${fm.items.length} item(s) · ${fm.items.reduce((s,i)=>s+i.kcal,0)} kcal</div>
+      </div>
+      <button class="btn btn-outline btn-sm" data-quickadd="${fm.id}">Quick add</button>
+    </li>
+  `).join('');
+  document.querySelectorAll('[data-quickadd]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const fm = favs.find(f=>f.id===Number(btn.dataset.quickadd));
+      fm.items.forEach(item => CalicoStore.addMeal(item));
+      renderLogged();
+    });
+  });
+}
+
+renderResults('');
+renderLogged();
+</script>
+</body>
+</html>

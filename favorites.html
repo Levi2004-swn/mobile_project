@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calico — Favorites</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="app-scroll" style="padding-bottom:30px;">
+    <div class="topbar">
+      <a href="track.html" class="icon-btn" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <h1 style="font-size:19px;" data-i18n="page_favorites">Favorites</h1>
+      <span style="width:38px;"></span>
+    </div>
+
+    <div class="screen">
+      <div class="section-label">Favorite foods</div>
+      <div class="card">
+        <ul id="favFoodsList"></ul>
+        <p class="muted" id="favFoodsEmpty" style="display:none; padding:8px 0;">Tap the heart on any food in Track to save it here.</p>
+      </div>
+
+      <div class="section-label">Favorite meals</div>
+      <div class="card">
+        <ul id="favMealsList"></ul>
+        <p class="muted" id="favMealsEmpty" style="display:none; padding:8px 0;">Log a meal in Track, then tap "Save as favorite meal" to reuse it anytime.</p>
+      </div>
+
+      <div class="section-label">Saved meal plans</div>
+      <div class="card">
+        <ul id="favPlansList"></ul>
+        <p class="muted" id="favPlansEmpty" style="display:none; padding:8px 0;">Generate a plan in the Meal Planner and save it to see it here.</p>
+      </div>
+
+      <!-- Quick-add: pick which meal slot today -->
+      <div class="card" id="quickAddPanel" style="display:none; border-color:var(--jade);">
+        <div class="card-title"><h3>Add to which meal today?</h3></div>
+        <div class="chip-group" id="quickMealChips">
+          <div class="chip is-active" data-meal="Breakfast">Breakfast</div>
+          <div class="chip" data-meal="Lunch">Lunch</div>
+          <div class="chip" data-meal="Dinner">Dinner</div>
+          <div class="chip" data-meal="Snack">Snack</div>
+        </div>
+        <div class="field-row" style="margin-top:14px;">
+          <button class="btn btn-ghost" id="quickCancel">Cancel</button>
+          <button class="btn btn-primary" id="quickConfirm">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+        Home
+      </a>
+      <a href="track.html" class="nav-item" data-page="track.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+        Track
+      </a>
+      <a href="scan.html" class="nav-item nav-scan" data-page="scan.html">
+        <span class="scan-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#0A3D33" stroke-width="2"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2M8 12h8"/></svg></span>
+        <span>Scan</span>
+      </a>
+      <a href="progress.html" class="nav-item" data-page="progress.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M11 19V4M18 19v-6"/></svg>
+        Progress
+      </a>
+      <a href="profile.html" class="nav-item" data-page="profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Profile
+      </a>
+    </nav>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+let pendingQuickAdd = null; // {type:'food'|'meal', payload}
+let quickMeal = 'Breakfast';
+
+function renderFavFoods(){
+  const state = CalicoStore.load();
+  const list = document.getElementById('favFoodsList');
+  const foods = state.favoriteFoods.map(name => CalicoFoods.find(f=>f.name===name)).filter(Boolean);
+  document.getElementById('favFoodsEmpty').style.display = foods.length ? 'none' : 'block';
+  list.innerHTML = foods.map(f => `
+    <li class="ledger-item">
+      <div class="ledger-emoji">${f.emoji}</div>
+      <div class="ledger-mid"><div class="name">${f.name}</div><div class="meta">${f.serving}</div></div>
+      <div class="ledger-kcal">${f.kcal} <small>kcal</small></div>
+      <button class="btn btn-outline btn-sm" data-quickfood="${f.name}">Quick add</button>
+    </li>
+  `).join('');
+  list.querySelectorAll('[data-quickfood]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const food = CalicoFoods.find(f=>f.name===btn.dataset.quickfood);
+      pendingQuickAdd = { type:'food', payload: food };
+      openQuickAdd();
+    });
+  });
+}
+
+function renderFavMeals(){
+  const state = CalicoStore.load();
+  const list = document.getElementById('favMealsList');
+  document.getElementById('favMealsEmpty').style.display = state.favoriteMeals.length ? 'none' : 'block';
+  list.innerHTML = state.favoriteMeals.map(fm => `
+    <li class="ledger-item">
+      <div class="ledger-emoji">⭐</div>
+      <div class="ledger-mid"><div class="name">${fm.name}</div><div class="meta">${fm.items.length} item(s) · ${fm.items.reduce((s,i)=>s+i.kcal,0)} kcal · originally ${fm.meal}</div></div>
+      <button class="btn btn-outline btn-sm" data-quickmeal="${fm.id}">Quick add</button>
+      <button class="icon-btn" style="width:30px;height:30px;" data-delmeal="${fm.id}">✕</button>
+    </li>
+  `).join('');
+  list.querySelectorAll('[data-quickmeal]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const fm = state.favoriteMeals.find(f=>f.id===Number(btn.dataset.quickmeal));
+      pendingQuickAdd = { type:'meal', payload: fm };
+      openQuickAdd();
+    });
+  });
+  list.querySelectorAll('[data-delmeal]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ CalicoStore.removeFavoriteMeal(Number(btn.dataset.delmeal)); renderFavMeals(); });
+  });
+}
+
+function renderFavPlans(){
+  const state = CalicoStore.load();
+  const plans = state.favoritePlans || [];
+  document.getElementById('favPlansEmpty').style.display = plans.length ? 'none' : 'block';
+  document.getElementById('favPlansList').innerHTML = plans.map((p,i) => `
+    <li class="ledger-item">
+      <div class="ledger-emoji">📅</div>
+      <div class="ledger-mid"><div class="name">${p.name}</div><div class="meta">${p.days} day plan · avg ${Math.round(p.plan.reduce((s,d)=>s+d.total,0)/p.plan.length)} kcal/day</div></div>
+    </li>
+  `).join('');
+}
+
+function openQuickAdd(){
+  document.getElementById('quickAddPanel').style.display = 'block';
+  document.getElementById('quickAddPanel').scrollIntoView({behavior:'smooth', block:'center'});
+}
+document.querySelectorAll('#quickMealChips .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#quickMealChips .chip').forEach(c=>c.classList.remove('is-active'));
+    chip.classList.add('is-active');
+    quickMeal = chip.dataset.meal;
+  });
+});
+document.getElementById('quickCancel').addEventListener('click', ()=>{ document.getElementById('quickAddPanel').style.display='none'; });
+document.getElementById('quickConfirm').addEventListener('click', ()=>{
+  if(!pendingQuickAdd) return;
+  if(pendingQuickAdd.type === 'food'){
+    const f = pendingQuickAdd.payload;
+    CalicoStore.addMeal({ name:f.name, name_mm:f.name_mm, emoji:f.emoji, meal:quickMeal, qty:1, kcal:f.kcal, protein:f.protein, carbs:f.carbs, fat:f.fat });
+  } else {
+    pendingQuickAdd.payload.items.forEach(item => CalicoStore.addMeal({ ...item, meal:quickMeal }));
+  }
+  document.getElementById('quickAddPanel').style.display = 'none';
+  pendingQuickAdd = null;
+  alert('Added to today\'s ' + quickMeal.toLowerCase() + '.');
+});
+
+renderFavFoods();
+renderFavMeals();
+renderFavPlans();
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calico — Scan food</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* Scan result row: two lines instead of one cramped row, so the
+     food name, correction dropdown, and quantity stepper never fight
+     each other for space on a narrow phone screen. */
+  .scan-item{ padding:14px 0; border-bottom:1px dashed var(--line); }
+  .scan-item:last-child{ border-bottom:none; }
+  .scan-item-top{ display:flex; align-items:center; gap:12px; }
+  .scan-item-name{ flex:1; min-width:0; font-weight:600; font-size:14.5px; }
+  .scan-item-controls{
+    display:flex; align-items:center; gap:10px;
+    margin-top:10px; margin-left:52px; /* aligns under the name, past the emoji */
+  }
+  .scan-correct-select{
+    flex:1; min-width:0;
+    font-size:12.5px; padding:7px 8px; border-radius:9px;
+    border:1.5px solid var(--line); background:var(--paper-card); color:var(--ink-soft);
+  }
+  .scan-qty-stepper{ display:flex; align-items:center; gap:8px; flex:none; }
+  .scan-qty-stepper button{
+    width:26px; height:26px; border-radius:50%; border:1px solid var(--line);
+    background:var(--paper-card); display:flex; align-items:center; justify-content:center;
+    font-size:15px; line-height:1; cursor:pointer; color:var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="app-scroll">
+    <div class="topbar">
+      <h1 style="font-size:20px;" data-i18n="page_scan">Scan food</h1>
+      <span class="eyebrow" id="mealPill">Lunch</span>
+    </div>
+
+    <div class="screen">
+      <div class="chip-group" id="mealTabs" style="margin-bottom:16px;">
+        <div class="chip" data-meal="Breakfast">Breakfast</div>
+        <div class="chip is-active" data-meal="Lunch">Lunch</div>
+        <div class="chip" data-meal="Dinner">Dinner</div>
+        <div class="chip" data-meal="Snack">Snack</div>
+      </div>
+
+      <!-- Idle capture state -->
+      <div id="captureState">
+        <div class="scan-frame" id="scanFrame">
+          <span class="scan-corner tl"></span><span class="scan-corner tr"></span>
+          <span class="scan-corner bl"></span><span class="scan-corner br"></span>
+          <div class="scan-hint">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--marigold)" stroke-width="1.6" style="margin:0 auto 10px;"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2M8 12h8"/></svg>
+            Center your plate in the frame for the best result
+          </div>
+        </div>
+        <div class="field-row">
+          <button class="btn btn-gold" id="takePhotoBtn">📷 Take photo</button>
+          <button class="btn btn-outline" id="uploadBtn">Upload</button>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" style="display:none;">
+      </div>
+
+      <!-- Analyzing state -->
+      <div id="analyzingState" style="display:none; text-align:center; padding:50px 10px;">
+        <div class="ai-avatar" style="width:44px;height:44px;margin:0 auto 16px; animation:spin 1.4s linear infinite;"></div>
+        <p style="font-weight:600;">Calico AI is identifying your meal…</p>
+        <p class="muted" style="margin-top:6px;">This usually takes a few seconds.</p>
+      </div>
+
+      <!-- Results state -->
+      <div id="resultsState" style="display:none;">
+        <div class="result-tag" style="margin-bottom:12px;">Estimated values — please review</div>
+        <div class="card" id="resultsCard">
+          <ul id="resultsList"></ul>
+        </div>
+        <div class="card" style="background:transparent; border:1.5px dashed var(--jade-line); box-shadow:none;">
+          <div class="card-title" style="margin-bottom:6px;"><h3 style="font-size:14px;">Total for this photo</h3></div>
+          <p class="num" style="font-size:22px; color:var(--jade-dark); font-weight:600;" id="resultsTotal">0 kcal</p>
+        </div>
+        <div class="field-row" style="margin-top:6px;">
+          <button class="btn btn-ghost" id="retakeBtn">Retake</button>
+          <button class="btn btn-primary" id="confirmBtn">Add to log</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+        <span data-i18n="nav_home">Home</span>
+      </a>
+      <a href="track.html" class="nav-item" data-page="track.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+        <span data-i18n="nav_track">Track</span>
+      </a>
+      <a href="scan.html" class="nav-item nav-scan" data-page="scan.html">
+        <span class="scan-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#0A3D33" stroke-width="2"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2M8 12h8"/></svg></span>
+        <span data-i18n="nav_scan">Scan</span>
+      </a>
+      <a href="progress.html" class="nav-item" data-page="progress.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M11 19V4M18 19v-6"/></svg>
+        <span data-i18n="nav_progress">Progress</span>
+      </a>
+      <a href="profile.html" class="nav-item" data-page="profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span data-i18n="nav_profile">Profile</span>
+      </a>
+    </nav>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+<script>
+let currentMeal = 'Lunch';
+let detected = [];
+
+document.querySelectorAll('#mealTabs .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#mealTabs .chip').forEach(c=>c.classList.remove('is-active'));
+    chip.classList.add('is-active');
+    currentMeal = chip.dataset.meal;
+    document.getElementById('mealPill').textContent = currentMeal;
+  });
+});
+
+function startScan(){
+  document.getElementById('captureState').style.display = 'none';
+  document.getElementById('analyzingState').style.display = 'block';
+  setTimeout(()=>{
+    // Mock recognition result: rice + chicken curry + a generic vegetable side
+    detected = [
+      { ...CalicoFoods.find(f=>f.name==='Rice (Steamed)'), qty:1, aiDetectedAs:'Rice (Steamed)' },
+      { ...CalicoFoods.find(f=>f.name==='Chicken Curry'), qty:1, aiDetectedAs:'Chicken Curry' },
+      { name:'Mixed Vegetables', name_mm:'ဟင်းသီးဟင်းရွက်', emoji:'🥦', serving:'1 side (~120g)', kcal:70, protein:3, carbs:10, fat:2, qty:1, aiDetectedAs:'Mixed Vegetables' },
+    ];
+    document.getElementById('analyzingState').style.display = 'none';
+    document.getElementById('resultsState').style.display = 'block';
+    renderResults();
+  }, 1600);
+}
+document.getElementById('takePhotoBtn').addEventListener('click', startScan);
+document.getElementById('uploadBtn').addEventListener('click', ()=> document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', (e)=>{ if(e.target.files.length) startScan(); });
+
+function foodOptionsHtml(selectedName){
+  return CalicoFoods.map(f => `<option value="${f.name}" ${f.name===selectedName?'selected':''}>${f.name}</option>`).join('');
+}
+
+function renderResults(){
+  document.getElementById('resultsList').innerHTML = detected.map((item, i) => `
+    <li class="scan-item">
+      <div class="scan-item-top">
+        <div class="ledger-emoji">${item.emoji}</div>
+        <div class="scan-item-name">${item.name}</div>
+        <div class="ledger-kcal">${Math.round(item.kcal*item.qty)}<small> kcal</small></div>
+      </div>
+      <div class="scan-item-controls">
+        <select class="scan-correct-select" data-correct="${i}">
+          <option value="">Correct AI result…</option>
+          ${foodOptionsHtml(null)}
+        </select>
+        <div class="scan-qty-stepper">
+          <button data-qminus="${i}" aria-label="Decrease quantity">−</button>
+          <span class="num" style="min-width:14px; text-align:center;">${item.qty}</span>
+          <button data-qplus="${i}" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+    </li>
+  `).join('');
+  document.getElementById('resultsTotal').textContent = detected.reduce((s,i)=>s+Math.round(i.kcal*i.qty),0) + ' kcal';
+
+  document.querySelectorAll('[data-qminus]').forEach(b=> b.addEventListener('click', ()=>{
+    const i = Number(b.dataset.qminus); if(detected[i].qty>1){ detected[i].qty--; renderResults(); }
+  }));
+  document.querySelectorAll('[data-qplus]').forEach(b=> b.addEventListener('click', ()=>{
+    const i = Number(b.dataset.qplus); detected[i].qty++; renderResults();
+  }));
+  document.querySelectorAll('[data-correct]').forEach(sel=> sel.addEventListener('change', ()=>{
+    const i = Number(sel.dataset.correct);
+    const replacement = CalicoFoods.find(f=>f.name===sel.value);
+    if(replacement){ detected[i] = { ...replacement, qty: detected[i].qty, aiDetectedAs: detected[i].aiDetectedAs }; renderResults(); }
+  }));
+}
+
+document.getElementById('retakeBtn').addEventListener('click', ()=>{
+  document.getElementById('resultsState').style.display = 'none';
+  document.getElementById('captureState').style.display = 'block';
+});
+document.getElementById('confirmBtn').addEventListener('click', ()=>{
+  detected.forEach(item=>{
+    CalicoStore.addMeal({
+      name:item.name, emoji:item.emoji, meal:currentMeal, qty:item.qty,
+      kcal:Math.round(item.kcal*item.qty), protein:Math.round(item.protein*item.qty),
+      carbs:Math.round(item.carbs*item.qty), fat:Math.round(item.fat*item.qty)
+    });
+  });
+
+  // Close the accuracy loop: log this scan, and file any user corrections
+  // so they show up in the admin AI-recognition correction queue.
+  const userState = CalicoStore.load();
+  const userName = (userState.account && userState.account.name) || 'Guest user';
+  const admin = AdminStore.load();
+  const corrected = detected.some(item => item.aiDetectedAs && item.aiDetectedAs !== item.name);
+  admin.scanLogs.unshift({
+    id: Date.now(),
+    user: userName,
+    items: detected.map(i=>i.name),
+    confidence: corrected ? 68 : 90,
+    date: CalicoStore.today(),
+    corrected
+  });
+  detected.forEach(item=>{
+    if(item.aiDetectedAs && item.aiDetectedAs !== item.name){
+      admin.corrections.unshift({
+        id: Date.now()+Math.random(),
+        user: userName,
+        original: item.aiDetectedAs,
+        corrected: item.name,
+        date: CalicoStore.today(),
+        status: 'pending'
+      });
+    }
+  });
+  AdminStore.save(admin);
+
+  window.location.href = 'dashboard.html';
+});
+</script>
+</body>
+</html>

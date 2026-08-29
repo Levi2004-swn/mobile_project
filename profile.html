@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calico — Profile</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="app-scroll">
+    <div class="topbar">
+      <h1 style="font-size:20px;" data-i18n="page_profile">Profile</h1>
+      <span style="width:38px;"></span>
+    </div>
+
+    <div class="screen">
+      <div class="card" style="display:flex; align-items:center; gap:14px;">
+        <div class="auth-mark" style="width:52px;height:52px;"></div>
+        <div>
+          <div style="font-weight:700; font-size:16px;" id="pName">—</div>
+          <div class="muted" id="pEmail">—</div>
+        </div>
+      </div>
+
+      <div class="section-label">Nutrition profile</div>
+      <div class="card">
+        <div class="stat-row" style="margin-bottom:12px;">
+          <div class="stat-pill"><span class="lbl">Weight</span><span class="val num" id="pWeight">—</span></div>
+          <div class="stat-pill"><span class="lbl">Height</span><span class="val num" id="pHeight">—</span></div>
+          <div class="stat-pill"><span class="lbl">Age</span><span class="val num" id="pAge">—</span></div>
+        </div>
+        <div class="stat-row" style="margin-bottom:14px;">
+          <div class="stat-pill"><span class="lbl">Goal</span><span class="val" id="pGoal">—</span></div>
+          <div class="stat-pill"><span class="lbl">Target</span><span class="val num" id="pTarget">—</span></div>
+          <div class="stat-pill"><span class="lbl">Daily kcal</span><span class="val num" id="pKcal">—</span></div>
+        </div>
+        <a href="onboarding.html" class="btn btn-outline">Edit nutrition profile</a>
+      </div>
+
+      <div class="section-label">More</div>
+      <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+        <a href="planner.html" class="toggle-row" style="border:none; padding:6px 0;">
+          <div class="t-name">Smart meal planner</div>
+        </a>
+        <a href="favorites.html" class="toggle-row" style="border:none; padding:6px 0;">
+          <div class="t-name">Favorites</div>
+        </a>
+        <a href="history.html" class="toggle-row" style="border:none; padding:6px 0;">
+          <div class="t-name">Food history</div>
+        </a>
+      </div>
+
+      <div class="section-label">Diet & preferences</div>
+      <div class="card">
+        <div class="toggle-row"><div><div class="t-name">Dietary preference</div></div><div class="num" id="pDiet">—</div></div>
+        <div class="toggle-row"><div><div class="t-name">Allergies</div></div><div id="pAllergies">—</div></div>
+        <div class="toggle-row"><div><div class="t-name">Favorite foods</div></div><div id="pFavorites">—</div></div>
+      </div>
+
+      <div class="section-label">App settings</div>
+      <div class="card">
+        <div class="toggle-row">
+          <div><div class="t-name">Language</div><div class="t-sub">English / Myanmar</div></div>
+          <div class="chip-group">
+            <div class="chip is-active" data-lang="en" style="padding:6px 12px;">EN</div>
+            <div class="chip" data-lang="mm" style="padding:6px 12px;">MM</div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div><div class="t-name">Breakfast reminder</div></div>
+          <label class="switch"><input type="checkbox" checked><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="t-name">Lunch reminder</div></div>
+          <label class="switch"><input type="checkbox" checked><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="t-name">Dinner reminder</div></div>
+          <label class="switch"><input type="checkbox" checked><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="t-name">Water reminders</div></div>
+          <label class="switch"><input type="checkbox" checked><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="t-name">Weight check-in reminder</div><div class="t-sub">Weekly</div></div>
+          <label class="switch"><input type="checkbox"><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="t-name">Daily calorie tracking reminder</div><div class="t-sub">Nudge if nothing's logged by evening</div></div>
+          <label class="switch"><input type="checkbox" checked><span class="track"></span></label>
+        </div>
+      </div>
+
+      <div class="section-label">Account</div>
+      <div class="card">
+        <a href="index.html" class="btn btn-ghost" style="justify-content:flex-start;" id="logoutBtn">Log out</a>
+        <button class="btn btn-danger-ghost" style="justify-content:flex-start; margin-top:6px;" id="deleteBtn">Delete account & data</button>
+      </div>
+
+      <div class="disclaimer">
+        Calorie and nutrition values in Calico are estimates and are not a substitute for professional medical or nutritional advice. If you need dietary care for a health condition, please consult a qualified professional.
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+        Home
+      </a>
+      <a href="track.html" class="nav-item" data-page="track.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+        Track
+      </a>
+      <a href="scan.html" class="nav-item nav-scan" data-page="scan.html">
+        <span class="scan-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#0A3D33" stroke-width="2"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2M8 12h8"/></svg></span>
+        <span>Scan</span>
+      </a>
+      <a href="progress.html" class="nav-item" data-page="progress.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M11 19V4M18 19v-6"/></svg>
+        Progress
+      </a>
+      <a href="profile.html" class="nav-item" data-page="profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Profile
+      </a>
+    </nav>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+const state = CalicoStore.load();
+const profile = state.profile || {};
+const account = state.account || {};
+
+document.getElementById('pName').textContent = account.name || 'Guest user';
+document.getElementById('pEmail').textContent = account.email || 'Not signed in';
+document.getElementById('pWeight').textContent = (profile.weight || '—') + ' kg';
+document.getElementById('pHeight').textContent = (profile.height || '—') + ' cm';
+document.getElementById('pAge').textContent = profile.age || '—';
+document.getElementById('pGoal').textContent = profile.goal ? profile.goal[0].toUpperCase()+profile.goal.slice(1) : '—';
+document.getElementById('pTarget').textContent = (profile.targetWeight || '—') + ' kg';
+document.getElementById('pKcal').textContent = profile.kcalGoal || '—';
+document.getElementById('pDiet').textContent = profile.diet || 'None';
+document.getElementById('pAllergies').textContent = profile.allergies || 'None';
+document.getElementById('pFavorites').textContent = profile.favorites || 'None';
+
+document.querySelectorAll('[data-lang]').forEach(chip=>{
+  if(chip.dataset.lang === state.lang) { document.querySelectorAll('[data-lang]').forEach(c=>c.classList.remove('is-active')); chip.classList.add('is-active'); }
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-lang]').forEach(c=>c.classList.remove('is-active'));
+    chip.classList.add('is-active');
+    CalicoStore.setLang(chip.dataset.lang);
+    CalicoI18N.apply(chip.dataset.lang);
+  });
+});
+
+document.getElementById('deleteBtn').addEventListener('click', ()=>{
+  if(confirm('This will permanently delete your Calico account and all nutrition data. Continue?')){
+    localStorage.removeItem(CalicoStore.KEY);
+    window.location.href = 'index.html';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calico Admin — Food Database</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="brand"><span class="mark"></span>Calico</div>
+    <div class="admin-tag">Admin panel</div>
+    <nav class="admin-nav">
+      <a href="admin-dashboard.html" data-page="admin-dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg><span>Dashboard</span></a>
+      <a href="admin-users.html" data-page="admin-users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><circle cx="17" cy="9" r="2.7"/><path d="M16 14.2c2.5.3 4.5 1.9 4.5 4.3"/></svg><span>Users</span></a>
+      <a href="admin-foods.html" data-page="admin-foods.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Food Database</span></a>
+      <a href="admin-ai.html" data-page="admin-ai.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2M8 12h8"/></svg><span>AI Recognition</span></a>
+      <a href="admin-feedback.html" data-page="admin-feedback.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg><span>Reports &amp; Feedback</span></a>
+      <a href="admin-recommendations.html" data-page="admin-recommendations.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 015 5c0 2-1 3-2 4s-1.5 1.5-1.5 3h-3c0-1.5-.5-2-1.5-3s-2-2-2-4a5 5 0 015-5z"/><path d="M9.5 18h5M10 21h4"/></svg><span>Meal Recommendations</span></a>
+    </nav>
+    <div class="admin-sidebar-foot"><a href="admin-login.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</a></div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div><h1>Food database</h1><p>Manage Myanmar foods, categories, serving sizes, and nutrition data.</p></div>
+      <button class="btn btn-primary btn-sm" id="addFoodBtn">+ Add food</button>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card-title"><h3>Categories</h3><button class="btn btn-outline btn-sm" id="manageCatBtn">Manage categories</button></div>
+      <div class="chip-group" id="categoryChips"></div>
+    </div>
+
+    <div class="admin-toolbar">
+      <input type="search" id="searchInput" placeholder="Search foods…" style="min-width:240px;">
+    </div>
+
+    <div class="admin-card">
+      <div class="table-scroll">
+        <table class="admin-table">
+          <thead><tr><th>Food</th><th>Myanmar name</th><th>Category</th><th>Serving</th><th>Kcal</th><th>Protein</th><th>Carbs</th><th>Fat</th><th>Reports</th><th></th></tr></thead>
+          <tbody id="foodRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add/edit modal -->
+<div class="modal-overlay" id="modalOverlay" style="display:none;">
+  <div class="modal-box">
+    <h3 id="modalTitle">Add food</h3>
+    <form id="foodForm">
+      <input type="hidden" id="foodId">
+      <div class="field-row">
+        <div class="field"><label>Name (English)</label><input type="text" id="fName" required></div>
+        <div class="field"><label>Name (Myanmar)</label><input type="text" id="fNameMm"></div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Category</label>
+          <select id="fCategory"></select>
+        </div>
+        <div class="field"><label>Serving</label><input type="text" id="fServing" placeholder="1 bowl (~300g)"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Calories</label><input type="number" id="fKcal" required></div>
+        <div class="field"><label>Protein (g)</label><input type="number" id="fProtein" step="0.1"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Carbs (g)</label><input type="number" id="fCarbs" step="0.1"></div>
+        <div class="field"><label>Fat (g)</label><input type="number" id="fFat" step="0.1"></div>
+      </div>
+      <div class="field"><label>Emoji icon</label><input type="text" id="fEmoji" maxlength="4" placeholder="🍜"></div>
+      <div class="field-row" style="margin-top:6px;">
+        <button type="button" class="btn btn-ghost" id="modalCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save food</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Manage categories modal -->
+<div class="modal-overlay" id="catModalOverlay" style="display:none;">
+  <div class="modal-box">
+    <h3>Manage categories</h3>
+    <ul id="catManageList" style="margin-bottom:16px;"></ul>
+    <div class="field-row">
+      <div class="field" style="margin-bottom:0;"><input type="text" id="newCatName" placeholder="New category name"></div>
+      <button type="button" class="btn btn-primary btn-sm" id="addCatBtn" style="flex:none;">Add</button>
+    </div>
+    <p class="muted" id="catError" style="color:var(--lacquer); display:none; margin-top:10px;"></p>
+    <button type="button" class="btn btn-ghost" id="catModalClose" style="margin-top:14px;">Close</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+<script>
+let currentCategory = 'All';
+
+function renderCategories(){
+  const admin = AdminStore.load();
+  const counts = {};
+  admin.foods.forEach(f => counts[f.category] = (counts[f.category]||0)+1);
+  const allCats = ['All', ...admin.categories];
+  document.getElementById('categoryChips').innerHTML = allCats.map(c => `
+    <div class="chip ${c===currentCategory?'is-active':''}" data-cat="${c}">${c}${c!=='All' ? ' ('+(counts[c]||0)+')' : ''}</div>
+  `).join('');
+  document.querySelectorAll('#categoryChips .chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{ currentCategory = chip.dataset.cat; renderCategories(); renderFoods(); });
+  });
+  // keep the food-form category dropdown in sync too
+  const sel = document.getElementById('fCategory');
+  const prevVal = sel.value;
+  sel.innerHTML = admin.categories.map(c=>`<option value="${c}">${c}</option>`).join('');
+  if(admin.categories.includes(prevVal)) sel.value = prevVal;
+}
+
+function renderCatManageModal(){
+  const admin = AdminStore.load();
+  document.getElementById('catManageList').innerHTML = admin.categories.map(c => `
+    <li class="ledger-item" style="padding:8px 0;">
+      <div class="ledger-mid"><input type="text" value="${c}" data-rename="${c}" style="width:100%; padding:8px 10px; border-radius:9px; border:1.5px solid var(--line);"></div>
+      <div class="row-actions">
+        <button class="primary" data-save="${c}">Save</button>
+        <button class="danger" data-delcat="${c}">Delete</button>
+      </div>
+    </li>
+  `).join('');
+
+  document.querySelectorAll('[data-save]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const oldName = btn.dataset.save;
+      const input = document.querySelector(`[data-rename="${CSS.escape(oldName)}"]`);
+      const res = AdminStore.renameCategory(oldName, input.value);
+      showCatError(res.success ? '' : res.reason);
+      if(res.success){ renderCatManageModal(); renderCategories(); renderFoods(); }
+    });
+  });
+  document.querySelectorAll('[data-delcat]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const res = AdminStore.removeCategory(btn.dataset.delcat);
+      showCatError(res.success ? '' : res.reason);
+      if(res.success){ renderCatManageModal(); renderCategories(); renderFoods(); }
+    });
+  });
+}
+function showCatError(msg){
+  const el = document.getElementById('catError');
+  el.textContent = msg || '';
+  el.style.display = msg ? 'block' : 'none';
+}
+
+document.getElementById('manageCatBtn').addEventListener('click', ()=>{
+  renderCatManageModal();
+  document.getElementById('catModalOverlay').style.display = 'flex';
+});
+document.getElementById('catModalClose').addEventListener('click', ()=>{
+  document.getElementById('catModalOverlay').style.display = 'none';
+});
+document.getElementById('addCatBtn').addEventListener('click', ()=>{
+  const input = document.getElementById('newCatName');
+  const res = AdminStore.addCategory(input.value);
+  showCatError(res.success ? '' : res.reason);
+  if(res.success){ input.value = ''; renderCatManageModal(); renderCategories(); }
+});
+
+function renderFoods(){
+  const admin = AdminStore.load();
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const rows = admin.foods.filter(f =>
+    (currentCategory==='All' || f.category===currentCategory) &&
+    (!q || f.name.toLowerCase().includes(q))
+  );
+  document.getElementById('foodRows').innerHTML = rows.map(f => `
+    <tr>
+      <td style="font-weight:600;">${f.emoji||''} ${f.name}</td>
+      <td class="cell-muted">${f.name_mm||'—'}</td>
+      <td><span class="badge badge-muted">${f.category}</span></td>
+      <td class="cell-muted">${f.serving||'—'}</td>
+      <td class="num">${f.kcal}</td>
+      <td class="num">${f.protein}g</td>
+      <td class="num">${f.carbs}g</td>
+      <td class="num">${f.fat}g</td>
+      <td>${(()=>{ const n = admin.reports.filter(r=>r.food===f.name && r.status==='open').length; return n ? `<span class="badge badge-warn">${n}</span>` : '<span class="badge badge-active">0</span>'; })()}</td>
+      <td>
+        <div class="row-actions">
+          <button class="primary" data-edit="${f.id}">Edit</button>
+          <button class="danger" data-del="${f.id}">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="10" class="cell-muted">No foods match.</td></tr>';
+
+  document.querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openModal(admin.foods.find(f=>f.id===Number(btn.dataset.edit))));
+  });
+  document.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(confirm('Delete this food from the database?')){ AdminStore.removeFood(Number(btn.dataset.del)); renderCategories(); renderFoods(); }
+    });
+  });
+}
+
+function openModal(food){
+  const admin = AdminStore.load();
+  document.getElementById('modalTitle').textContent = food ? 'Edit food' : 'Add food';
+  document.getElementById('foodId').value = food ? food.id : '';
+  document.getElementById('fName').value = food ? food.name : '';
+  document.getElementById('fNameMm').value = food ? food.name_mm||'' : '';
+  document.getElementById('fCategory').value = food ? food.category : admin.categories[0];
+  document.getElementById('fServing').value = food ? food.serving||'' : '';
+  document.getElementById('fKcal').value = food ? food.kcal : '';
+  document.getElementById('fProtein').value = food ? food.protein : '';
+  document.getElementById('fCarbs').value = food ? food.carbs : '';
+  document.getElementById('fFat').value = food ? food.fat : '';
+  document.getElementById('fEmoji').value = food ? food.emoji||'' : '🍽️';
+  document.getElementById('modalOverlay').style.display = 'flex';
+}
+document.getElementById('addFoodBtn').addEventListener('click', ()=> openModal(null));
+document.getElementById('modalCancel').addEventListener('click', ()=> document.getElementById('modalOverlay').style.display = 'none');
+
+document.getElementById('foodForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const id = document.getElementById('foodId').value;
+  const payload = {
+    name: document.getElementById('fName').value,
+    name_mm: document.getElementById('fNameMm').value,
+    category: document.getElementById('fCategory').value,
+    serving: document.getElementById('fServing').value,
+    kcal: Number(document.getElementById('fKcal').value)||0,
+    protein: Number(document.getElementById('fProtein').value)||0,
+    carbs: Number(document.getElementById('fCarbs').value)||0,
+    fat: Number(document.getElementById('fFat').value)||0,
+    emoji: document.getElementById('fEmoji').value || '🍽️'
+  };
+  if(id){ AdminStore.updateFood(Number(id), payload); } else { AdminStore.addFood(payload); }
+  document.getElementById('modalOverlay').style.display = 'none';
+  renderCategories(); renderFoods();
+});
+
+document.getElementById('searchInput').addEventListener('input', renderFoods);
+renderCategories();
+renderFoods();
+</script>
+</body>
+</html>

@@ -1,0 +1,508 @@
+/* =========================================================
+   Calico — Design System
+   Concept: a Myanmar market ledger, not a generic wellness app.
+   Deep jade + lacquer red + turmeric gold. Every number in the
+   app is set in tabular mono, like tallies in a market book.
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  /* --- color --- */
+  --ink:        #1C2A24;
+  --ink-soft:   #4B5A53;
+  --paper:      #F7EFD9;   /* warm golden parchment, app background */
+  --paper-card: #FFFBF0;   /* lighter card surface */
+  --jade:       #0F5C4C;   /* primary brand */
+  --jade-dark:  #0A3D33;   /* nav / header surfaces */
+  --jade-line:  rgba(15,92,76,0.16);
+  --marigold:   #E3A72F;   /* accent: progress, CTAs */
+  --marigold-soft: #F6DFA6;
+  --lacquer:    #B33F35;   /* alerts, streaks, delete */
+  --lacquer-soft: #F1D3CC;
+  --sand:       #EDE3C6;   /* muted dividers/badges */
+  --line:       rgba(28,42,36,0.10);
+  --shadow:     0 12px 28px rgba(15,61,51,0.12);
+  --shadow-sm:  0 4px 10px rgba(15,61,51,0.08);
+
+  /* --- type --- */
+  --font-display: 'Bricolage Grotesque', 'Inter', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --font-mono:    'IBM Plex Mono', monospace;
+
+  /* --- layout --- */
+  --app-max: 430px;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 9px;
+  --nav-h: 58px;
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:#E4D9B9;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{ font-family:var(--font-display); margin:0; color:var(--ink); }
+p{ margin:0; }
+a{ color:inherit; text-decoration:none; }
+button{ font-family:inherit; }
+input,select,textarea{ font-family:inherit; }
+ul{ margin:0; padding:0; list-style:none; }
+img{ max-width:100%; display:block; }
+
+.num{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; }
+
+/* ---------- App shell: centers a "phone" on desktop ---------- */
+.app{
+  max-width:var(--app-max);
+  margin:0 auto;
+  min-height:100vh;
+  background:var(--paper);
+  position:relative;
+  box-shadow:0 0 60px rgba(0,0,0,0.18);
+  display:flex;
+  flex-direction:column;
+}
+.app-scroll{
+  flex:1;
+  overflow-y:auto;
+  padding-bottom:calc(var(--nav-h) + 30px);
+}
+.screen{ padding:22px 20px 8px; }
+.screen-tight{ padding:16px 18px 8px; }
+
+/* ---------- Woven divider (signature decorative rule) ---------- */
+.woven-rule{
+  height:8px;
+  margin:18px 0;
+  background-image: repeating-linear-gradient(
+    115deg, var(--jade) 0 6px, transparent 6px 12px
+  );
+  opacity:0.18;
+  border-radius:4px;
+}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 20px 6px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:20px;
+  color:var(--jade-dark);
+}
+.brand .mark{
+  width:30px;height:30px;border-radius:50%;
+  background:conic-gradient(var(--marigold) 0 65%, var(--jade) 65% 100%);
+  border:2px solid var(--jade-dark);
+  flex:none;
+}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--paper-card);
+  border:1px solid var(--line);
+  cursor:pointer;
+}
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--jade);
+  font-weight:600;
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;
+  padding:15px 18px;
+  border-radius:14px;
+  border:none;
+  font-weight:700;
+  font-size:15.5px;
+  cursor:pointer;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn:active{ transform:scale(0.98); }
+.btn-primary{ background:var(--jade); color:#F7EFD9; box-shadow:var(--shadow-sm); }
+.btn-gold{ background:var(--marigold); color:var(--jade-dark); box-shadow:var(--shadow-sm); }
+.btn-outline{ background:transparent; color:var(--jade); border:1.5px solid var(--jade); }
+.btn-ghost{ background:transparent; color:var(--ink-soft); }
+.btn-danger-ghost{ background:transparent; color:var(--lacquer); border:1.5px solid var(--lacquer-soft); }
+.btn-sm{ width:auto; padding:9px 16px; font-size:13.5px; border-radius:11px; }
+
+/* ---------- Inputs ---------- */
+.field{ margin-bottom:16px; }
+.field label{
+  display:block; font-size:12.5px; font-weight:600;
+  color:var(--ink-soft); margin-bottom:7px;
+  text-transform:uppercase; letter-spacing:0.05em;
+}
+.field input, .field select, .field textarea{
+  width:100%;
+  padding:13px 14px;
+  border-radius:12px;
+  border:1.5px solid var(--line);
+  background:var(--paper-card);
+  font-size:15px;
+  color:var(--ink);
+  outline:none;
+}
+.field input:focus, .field select:focus, .field textarea:focus{
+  border-color:var(--jade);
+  box-shadow:0 0 0 3px rgba(15,92,76,0.14);
+}
+.field-row{ display:flex; gap:12px; }
+.field-row .field{ flex:1; }
+.chip-group{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{
+  padding:9px 14px;
+  border-radius:20px;
+  border:1.5px solid var(--line);
+  background:var(--paper-card);
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--ink-soft);
+  cursor:pointer;
+}
+.chip.is-active{
+  background:var(--jade);
+  border-color:var(--jade);
+  color:#F7EFD9;
+}
+
+/* ---------- Cards ---------- */
+.card{
+  background:var(--paper-card);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:18px;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:14px;
+}
+.card-title{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.card-title h3{ font-size:15.5px; }
+.card-title .see-all{ font-size:12px; font-weight:700; color:var(--jade); }
+
+/* ---------- Bowl progress ring (signature element) ---------- */
+.bowl-wrap{ display:flex; justify-content:center; padding:6px 0 4px; }
+.bowl{ position:relative; width:200px; height:200px; }
+.bowl svg{ width:100%; height:100%; transform:rotate(-90deg); }
+.bowl .track{ fill:none; stroke:var(--sand); stroke-width:14; }
+.bowl .fill{ fill:none; stroke:var(--marigold); stroke-width:14; stroke-linecap:round;
+  transition:stroke-dashoffset .6s ease; }
+.bowl .rim{ fill:none; stroke:var(--jade); stroke-width:2; opacity:0.35; }
+.bowl-center{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center;
+}
+.bowl-center .kcal{ font-size:34px; font-weight:600; color:var(--jade-dark); line-height:1; }
+.bowl-center .kcal-label{ font-size:11px; color:var(--ink-soft); margin-top:4px; text-transform:uppercase; letter-spacing:0.08em; }
+.bowl-center .steam{ position:absolute; top:14px; opacity:0.5; }
+
+/* ---------- Stat rows (macros / water / etc) ---------- */
+.stat-row{ display:flex; gap:10px; }
+.stat-pill{
+  flex:1;
+  background:var(--paper-card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px;
+  text-align:center;
+}
+.stat-pill .dot{ width:8px;height:8px;border-radius:50%; display:inline-block; margin-right:6px; }
+.stat-pill .val{ font-size:17px; font-weight:600; display:block; margin-top:4px; }
+.stat-pill .lbl{ font-size:10.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.06em; }
+.bar-track{ height:6px; background:var(--sand); border-radius:6px; margin-top:8px; overflow:hidden; }
+.bar-fill{ height:100%; border-radius:6px; }
+
+/* ---------- Ledger rows (food log — receipt style) ---------- */
+.ledger-item{
+  display:flex; align-items:center; gap:12px;
+  padding:12px 0;
+  border-bottom:1px dashed var(--line);
+}
+.ledger-item:last-child{ border-bottom:none; }
+.ledger-emoji{
+  width:40px;height:40px;border-radius:11px;
+  background:var(--sand);
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px; flex:none;
+}
+.ledger-mid{ flex:1; min-width:0; }
+.ledger-mid .name{ font-weight:600; font-size:14.5px; }
+.ledger-mid .meta{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+.ledger-kcal{ font-family:var(--font-mono); font-weight:600; font-size:14.5px; color:var(--jade-dark); white-space:nowrap; }
+.ledger-kcal small{ font-family:var(--font-body); font-weight:500; color:var(--ink-soft); font-size:11px; }
+
+.section-label{
+  font-family:var(--font-mono);
+  font-size:11.5px; font-weight:600;
+  letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--jade);
+  margin:20px 0 8px;
+  display:flex; align-items:center; gap:8px;
+}
+.section-label::after{ content:''; flex:1; height:1px; background:var(--line); }
+
+/* ---------- Bottom nav: Liquid Glass (compact) ----------
+   The Scan tab sits in the same row as every other tab — just with a
+   small gold circular icon badge instead of a plain outline icon, so
+   it still stands out without floating above the bar. */
+.bottom-nav-wrap{
+  position:fixed;
+  bottom:14px;
+  left:16px; right:16px;
+  max-width:calc(var(--app-max) - 32px);
+  margin-left:auto; margin-right:auto;
+  height:var(--nav-h);
+  z-index:50;
+  isolation:isolate; /* gives the browser a clean compositing boundary for the blur below */
+}
+.bottom-nav{
+  position:absolute; inset:0;
+  display:flex;
+  align-items:stretch;
+  border-radius:20px;
+  overflow:hidden; /* safe here — the Scan button lives outside this element */
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0) 40%),
+    linear-gradient(160deg, rgba(15,92,76,0.62), rgba(10,61,51,0.72));
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border:1px solid rgba(247,239,217,0.22);
+  box-shadow:
+    0 10px 24px rgba(10,40,34,0.32),
+    0 2px 5px rgba(10,40,34,0.18),
+    inset 0 1px 0 rgba(255,255,255,0.28),
+    inset 0 -1px 0 rgba(0,0,0,0.12);
+}
+/* soft sheen across the top-left of the glass */
+.bottom-nav::before{
+  content:'';
+  position:absolute; inset:0;
+  background:radial-gradient(90px 28px at 20% -10%, rgba(255,255,255,0.32), transparent 70%);
+  pointer-events:none;
+}
+/* Fallback for browsers/devices that don't support backdrop-filter (or
+   render it unreliably) — a solid glass-toned bar instead of depending
+   on the blur to be legible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bottom-nav{
+    background:linear-gradient(160deg, rgba(15,92,76,0.96), rgba(10,61,51,0.97));
+  }
+}
+.nav-item{
+  position:relative;
+  flex:1;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px;
+  color:rgba(247,239,217,0.6);
+  font-size:9px; font-weight:600;
+  transition:color .2s ease;
+}
+.nav-item svg{ width:18px; height:18px; position:relative; z-index:1; }
+.nav-item span{ position:relative; z-index:1; }
+.nav-item.is-active{ color:var(--marigold); }
+/* glass capsule behind the active tab — safely clipped by .bottom-nav's overflow:hidden above */
+.nav-item.is-active::after{
+  content:'';
+  position:absolute;
+  top:50%; left:50%; transform:translate(-50%, -50%);
+  width:42px; height:40px;
+  background:linear-gradient(180deg, rgba(227,167,47,0.28), rgba(227,167,47,0.12));
+  border:1px solid rgba(227,167,47,0.35);
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.3);
+  z-index:0;
+}
+.nav-scan{ /* same row/level as every other tab now — just styled with a gold icon badge below */ }
+.scan-icon-badge{
+  position:relative;
+  width:26px; height:26px; border-radius:50%;
+  background:linear-gradient(150deg, #F4CE7B, var(--marigold) 60%, #C98B1E);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:
+    0 3px 8px rgba(227,167,47,0.4),
+    inset 0 1px 1px rgba(255,255,255,0.6),
+    inset 0 -1px 2px rgba(122,87,16,0.3);
+  border:2px solid rgba(247,239,217,0.85);
+  overflow:hidden;
+}
+.scan-icon-badge::before{
+  content:'';
+  position:absolute; top:2px; left:5px;
+  width:13px; height:6px; border-radius:50%;
+  background:rgba(255,255,255,0.55);
+  filter:blur(1.5px);
+}
+.scan-icon-badge svg{ width:14px; height:14px; position:relative; z-index:1; stroke:#0A3D33 !important; }
+
+/* ---------- Chat bubbles ---------- */
+.chat-row{ display:flex; margin-bottom:12px; }
+.chat-row.from-user{ justify-content:flex-end; }
+.bubble{
+  max-width:80%;
+  padding:12px 14px;
+  border-radius:16px;
+  font-size:14.5px;
+  line-height:1.45;
+}
+.bubble.ai{
+  background:var(--paper-card);
+  border:1px solid var(--line);
+  border-bottom-left-radius:4px;
+}
+.bubble.user{
+  background:var(--jade);
+  color:var(--paper);
+  border-bottom-right-radius:4px;
+}
+.ai-tag{
+  display:flex; align-items:center; gap:7px;
+  font-size:11px; font-weight:700; color:var(--jade);
+  margin-bottom:6px; text-transform:uppercase; letter-spacing:0.06em;
+}
+.ai-avatar{
+  width:22px;height:22px;border-radius:50%;
+  background:conic-gradient(var(--marigold) 0 65%, var(--jade) 65% 100%);
+  flex:none;
+}
+
+/* ---------- Auth / onboarding ---------- */
+.auth-hero{ text-align:center; padding:34px 10px 10px; }
+.auth-hero h1{ font-size:26px; margin-top:14px; }
+.auth-hero p{ color:var(--ink-soft); font-size:14px; margin-top:8px; }
+.auth-mark{
+  width:64px;height:64px;border-radius:50%;
+  margin:0 auto;
+  background:conic-gradient(var(--marigold) 0 65%, var(--jade) 65% 100%);
+  border:3px solid var(--jade-dark);
+}
+.divider-or{
+  display:flex; align-items:center; gap:10px;
+  color:var(--ink-soft); font-size:12px; margin:18px 0;
+}
+.divider-or::before,.divider-or::after{ content:''; flex:1; height:1px; background:var(--line); }
+.switch-link{ text-align:center; font-size:14px; color:var(--ink-soft); margin-top:18px; }
+.switch-link a{ color:var(--jade); font-weight:700; }
+
+/* ---------- Progress steps (onboarding) ---------- */
+.step-track{ display:flex; gap:6px; padding:0 20px; margin-top:10px; }
+.step-dot{ flex:1; height:4px; border-radius:4px; background:var(--sand); }
+.step-dot.is-done{ background:var(--marigold); }
+.step-copy{ margin:22px 0 4px; }
+.step-copy .eyebrow{ margin-bottom:6px; }
+.step-copy h2{ font-size:21px; }
+
+/* ---------- Scan screen ---------- */
+.scan-frame{
+  aspect-ratio:1/1.05;
+  border-radius:24px;
+  background:var(--jade-dark);
+  position:relative;
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:16px;
+}
+.scan-corner{
+  position:absolute; width:26px; height:26px; border-color:var(--marigold); border-style:solid;
+}
+.scan-corner.tl{ top:16px;left:16px; border-width:3px 0 0 3px; border-top-left-radius:8px; }
+.scan-corner.tr{ top:16px;right:16px; border-width:3px 3px 0 0; border-top-right-radius:8px; }
+.scan-corner.bl{ bottom:16px;left:16px; border-width:0 0 3px 3px; border-bottom-left-radius:8px; }
+.scan-corner.br{ bottom:16px;right:16px; border-width:0 3px 3px 0; border-bottom-right-radius:8px; }
+.scan-hint{ color:rgba(247,239,217,0.6); font-size:13px; text-align:center; padding:0 30px; }
+.result-tag{
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--marigold-soft); color:#7A5710;
+  font-size:11px; font-weight:700; padding:5px 10px; border-radius:20px;
+  text-transform:uppercase; letter-spacing:0.04em;
+}
+.badge-gold{ display:inline-flex; background:var(--marigold-soft); color:#7A5710; font-weight:700; text-transform:uppercase; }
+
+/* ---------- Weight chart (simple bars) ---------- */
+.chart{ display:flex; align-items:flex-end; gap:8px; height:120px; padding-top:10px; }
+.chart .col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.chart .bar{ width:100%; border-radius:6px 6px 3px 3px; background:var(--jade); }
+.chart .bar.is-target{ background:var(--sand); border:1.5px dashed var(--marigold); }
+.chart .lbl{ font-size:10px; color:var(--ink-soft); }
+
+/* ---------- Empty / small text ---------- */
+.muted{ color:var(--ink-soft); font-size:13px; }
+.disclaimer{
+  font-size:11.5px; color:var(--ink-soft);
+  background:var(--sand); border-radius:12px; padding:10px 12px;
+  line-height:1.5; margin-top:10px;
+}
+
+/* ---------- Toggle switch ---------- */
+.toggle-row{ display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--line); }
+.toggle-row:last-child{ border-bottom:none; }
+.toggle-row .t-name{ font-weight:600; font-size:14px; }
+.toggle-row .t-sub{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+.switch{ position:relative; width:42px; height:24px; flex:none; }
+.switch input{ opacity:0; width:0; height:0; }
+.switch .track{
+  position:absolute; inset:0; background:var(--sand); border-radius:20px; cursor:pointer; transition:.2s;
+}
+.switch .track::before{
+  content:''; position:absolute; width:18px;height:18px; left:3px; top:3px;
+  background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,0.25);
+}
+.switch input:checked + .track{ background:var(--jade); }
+.switch input:checked + .track::before{ transform:translateX(18px); }
+
+/* ---------- Horizontal scroll rows (categories, date filters, planner days) ---------- */
+.scroll-row{
+  display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:14px;
+}
+.scroll-row .chip{ white-space:nowrap; flex:none; }
+
+/* ---------- Heart / favorite toggle ---------- */
+.fav-btn{
+  width:30px;height:30px; border-radius:50%; border:none; background:transparent;
+  display:flex; align-items:center; justify-content:center; flex:none; cursor:pointer;
+  color:var(--ink-soft);
+}
+.fav-btn svg{ width:18px; height:18px; }
+.fav-btn.is-fav{ color:var(--lacquer); }
+.fav-btn.is-fav svg{ fill:var(--lacquer); }
+
+/* ---------- Quick-link tiles (dashboard shortcuts to Planner/Favorites/History) ---------- */
+.tile-row{ display:flex; gap:10px; margin-bottom:14px; }
+.tile{
+  flex:1; background:var(--paper-card); border:1px solid var(--line); border-radius:16px;
+  padding:14px 10px; text-align:center; box-shadow:var(--shadow-sm);
+}
+.tile svg{ width:22px; height:22px; margin:0 auto 6px; display:block; color:var(--jade); }
+.tile span{ font-size:11.5px; font-weight:700; color:var(--ink); }
+
+/* ---------- Day tabs (meal planner) ---------- */
+.day-tabs{ display:flex; gap:8px; overflow-x:auto; margin-bottom:14px; }
+.day-tab{
+  flex:none; padding:9px 16px; border-radius:20px; border:1.5px solid var(--line);
+  background:var(--paper-card); font-size:13px; font-weight:700; color:var(--ink-soft); cursor:pointer;
+}
+.day-tab.is-active{ background:var(--jade-dark); border-color:var(--jade-dark); color:var(--marigold); }
+
+::-webkit-scrollbar{ width:0; height:0; }

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calico Admin — Reports &amp; Feedback</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="brand"><span class="mark"></span>Calico</div>
+    <div class="admin-tag">Admin panel</div>
+    <nav class="admin-nav">
+      <a href="admin-dashboard.html" data-page="admin-dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg><span>Dashboard</span></a>
+      <a href="admin-users.html" data-page="admin-users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><circle cx="17" cy="9" r="2.7"/><path d="M16 14.2c2.5.3 4.5 1.9 4.5 4.3"/></svg><span>Users</span></a>
+      <a href="admin-foods.html" data-page="admin-foods.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Food Database</span></a>
+      <a href="admin-ai.html" data-page="admin-ai.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2M8 12h8"/></svg><span>AI Recognition</span></a>
+      <a href="admin-feedback.html" data-page="admin-feedback.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg><span>Reports &amp; Feedback</span></a>
+      <a href="admin-recommendations.html" data-page="admin-recommendations.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 015 5c0 2-1 3-2 4s-1.5 1.5-1.5 3h-3c0-1.5-.5-2-1.5-3s-2-2-2-4a5 5 0 015-5z"/><path d="M9.5 18h5M10 21h4"/></svg><span>Meal Recommendations</span></a>
+    </nav>
+    <div class="admin-sidebar-foot"><a href="admin-login.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</a></div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div><h1>Reports &amp; feedback</h1><p>Incorrect food results reported by users, and general product feedback.</p></div>
+    </div>
+
+    <div class="tab-row">
+      <div class="chip is-active" data-tab="reports">Reported food results</div>
+      <div class="chip" data-tab="feedback">User feedback</div>
+    </div>
+
+    <div id="reportsPane">
+      <div class="admin-card">
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead><tr><th>User</th><th>Food</th><th>Reason</th><th>Date</th><th>Status</th><th></th></tr></thead>
+            <tbody id="reportRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedbackPane" style="display:none;">
+      <div class="admin-card">
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead><tr><th>User</th><th>Message</th><th>Rating</th><th>Date</th><th>Status</th><th></th></tr></thead>
+            <tbody id="feedbackRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+<script>
+document.querySelectorAll('.tab-row .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-row .chip').forEach(c=>c.classList.remove('is-active'));
+    chip.classList.add('is-active');
+    document.getElementById('reportsPane').style.display = chip.dataset.tab==='reports' ? 'block' : 'none';
+    document.getElementById('feedbackPane').style.display = chip.dataset.tab==='feedback' ? 'block' : 'none';
+  });
+});
+
+function renderReports(){
+  const a = AdminStore.load();
+  document.getElementById('reportRows').innerHTML = a.reports.map(r => `
+    <tr>
+      <td>${r.user}</td>
+      <td style="font-weight:600;">${r.food}</td>
+      <td class="cell-muted">${r.reason}</td>
+      <td class="cell-muted">${r.date}</td>
+      <td>${r.status==='open' ? '<span class="badge badge-warn">Open</span>' : '<span class="badge badge-active">Resolved</span>'}</td>
+      <td>${r.status==='open' ? `<button class="row-actions" data-resolve="${r.id}" style="border:1px solid var(--line); border-radius:9px; padding:6px 11px; font-size:12px; font-weight:700; background:var(--paper-card); cursor:pointer;">Mark resolved</button>` : '<span class="cell-muted">—</span>'}</td>
+    </tr>
+  `).join('');
+  document.querySelectorAll('[data-resolve]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ AdminStore.setReportStatus(Number(btn.dataset.resolve), 'resolved'); renderReports(); });
+  });
+}
+
+function renderFeedback(){
+  const a = AdminStore.load();
+  document.getElementById('feedbackRows').innerHTML = a.feedback.map(f => `
+    <tr>
+      <td>${f.user}</td>
+      <td class="cell-muted">${f.message}</td>
+      <td class="num">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</td>
+      <td class="cell-muted">${f.date}</td>
+      <td>${f.status==='new' ? '<span class="badge badge-warn">New</span>' : '<span class="badge badge-active">Reviewed</span>'}</td>
+      <td>${f.status==='new' ? `<button data-review="${f.id}" style="border:1px solid var(--line); border-radius:9px; padding:6px 11px; font-size:12px; font-weight:700; background:var(--paper-card); cursor:pointer;">Mark reviewed</button>` : '<span class="cell-muted">—</span>'}</td>
+    </tr>
+  `).join('');
+  document.querySelectorAll('[data-review]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ AdminStore.setFeedbackStatus(Number(btn.dataset.review), 'reviewed'); renderFeedback(); });
+  });
+}
+
+renderReports();
+renderFeedback();
+</script>
+</body>
+</html>

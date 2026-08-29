@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calico — Progress</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="app-scroll">
+    <div class="topbar">
+      <h1 style="font-size:20px;" data-i18n="page_progress">Progress</h1>
+      <span style="width:38px;"></span>
+    </div>
+
+    <div class="screen">
+      <div class="card">
+        <div class="card-title"><h3>Weight</h3><span class="see-all" id="weightDelta">—</span></div>
+        <div class="chip-group" id="weightPeriodChips" style="margin-bottom:12px;">
+          <div class="chip is-active" data-period="week">Weekly</div>
+          <div class="chip" data-period="month">Monthly</div>
+        </div>
+        <div class="stat-row" style="margin-bottom:10px;">
+          <div class="stat-pill"><span class="lbl">Start</span><span class="val num" id="wStart">—</span></div>
+          <div class="stat-pill"><span class="lbl">Current</span><span class="val num" id="wCurrent">—</span></div>
+          <div class="stat-pill"><span class="lbl">Target</span><span class="val num" id="wTarget">—</span></div>
+        </div>
+        <div class="chart" id="weightChart"></div>
+        <div class="field-row" style="margin-top:14px;">
+          <input type="number" id="newWeight" placeholder="Log today's weight (kg)" step="0.1">
+          <button class="btn btn-primary btn-sm" id="logWeightBtn" style="flex:none;">Log</button>
+        </div>
+        <p class="muted" id="weightInsight" style="margin-top:12px;"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h3>Exercise today</h3><span class="see-all num" id="burnedTotal">0 kcal</span></div>
+        <ul id="exerciseList"></ul>
+        <p class="muted" id="exerciseEmpty" style="padding:8px 0; display:none;">No activity logged yet today.</p>
+        <div class="woven-rule"></div>
+        <div class="field-row">
+          <select id="exType">
+            <option value="Walking">🚶 Walking</option>
+            <option value="Running">🏃 Running</option>
+            <option value="Cycling">🚴 Cycling</option>
+            <option value="Gym">🏋️ Gym</option>
+            <option value="Swimming">🏊 Swimming</option>
+            <option value="Sports">🏸 Sports</option>
+          </select>
+          <input type="number" id="exMins" placeholder="Minutes" style="max-width:110px;">
+        </div>
+        <button class="btn btn-outline" id="addExerciseBtn" style="margin-top:10px;">Add activity</button>
+        <p class="disclaimer">Exercise calories are estimates and are shown separately from food — Calico won't push you to eat less just because you were active.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <a href="dashboard.html" class="nav-item" data-page="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+        Home
+      </a>
+      <a href="track.html" class="nav-item" data-page="track.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+        Track
+      </a>
+      <a href="scan.html" class="nav-item nav-scan" data-page="scan.html">
+        <span class="scan-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#0A3D33" stroke-width="2"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2M8 12h8"/></svg></span>
+        <span>Scan</span>
+      </a>
+      <a href="progress.html" class="nav-item" data-page="progress.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M11 19V4M18 19v-6"/></svg>
+        Progress
+      </a>
+      <a href="profile.html" class="nav-item" data-page="profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Profile
+      </a>
+    </nav>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+const state = CalicoStore.load();
+const profile = state.profile || {};
+const exFactors = { Walking:4, Running:10, Cycling:8, Gym:7, Swimming:9, Sports:8 }; // kcal per minute, rough
+
+let weightPeriod = 'week';
+document.querySelectorAll('#weightPeriodChips .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#weightPeriodChips .chip').forEach(c=>c.classList.remove('is-active'));
+    chip.classList.add('is-active');
+    weightPeriod = chip.dataset.period;
+    renderWeight();
+  });
+});
+
+function renderWeight(){
+  const s = CalicoStore.load();
+  const allWeights = s.weights.length ? s.weights : [{date:CalicoStore.today(), kg: profile.weight || 55}];
+  const cutoff = weightPeriod === 'week' ? CalicoStore.dateOffset(7) : CalicoStore.dateOffset(30);
+  const periodWeights = allWeights.filter(w => w.date >= cutoff);
+  const weights = periodWeights.length ? periodWeights : allWeights.slice(-1);
+
+  const start = weights[0].kg;
+  const current = weights[weights.length-1].kg;
+  const target = profile.targetWeight || current;
+
+  document.getElementById('wStart').textContent = start + ' kg';
+  document.getElementById('wCurrent').textContent = current + ' kg';
+  document.getElementById('wTarget').textContent = target + ' kg';
+  const delta = (current - start).toFixed(1);
+  document.getElementById('weightDelta').textContent = (delta > 0 ? '+' : '') + delta + ' kg';
+
+  const points = weights.slice(weightPeriod === 'week' ? -7 : -10);
+  const allVals = [...points.map(p=>p.kg), target];
+  const max = Math.max(...allVals), min = Math.min(...allVals);
+  const range = Math.max(max - min, 1);
+  document.getElementById('weightChart').innerHTML = points.map(p => {
+    const h = 20 + ((p.kg - min) / range) * 80;
+    return `<div class="col"><div class="bar" style="height:${h}px;"></div><span class="lbl">${p.date.slice(5)}</span></div>`;
+  }).join('') + `<div class="col"><div class="bar is-target" style="height:${20 + ((target-min)/range)*80}px;"></div><span class="lbl">Target</span></div>`;
+
+  const direction = target < start ? (current < start ? 'toward' : 'away from') : (current > start ? 'toward' : 'away from');
+  const periodLabel = weightPeriod === 'week' ? 'this week' : 'this month';
+  document.getElementById('weightInsight').textContent =
+    `Your weight has changed by ${Math.abs(delta)} kg ${periodLabel}. Your current progress is moving ${direction} your target.`;
+}
+
+document.getElementById('logWeightBtn').addEventListener('click', ()=>{
+  const v = Number(document.getElementById('newWeight').value);
+  if(!v) return;
+  CalicoStore.addWeight(v);
+  document.getElementById('newWeight').value = '';
+  renderWeight();
+});
+
+function renderExercise(){
+  const s = CalicoStore.load();
+  const list = s.exercises[CalicoStore.today()] || [];
+  const el = document.getElementById('exerciseList');
+  document.getElementById('burnedTotal').textContent = list.reduce((sum,e)=>sum+e.kcal,0) + ' kcal';
+  if(list.length === 0){
+    el.innerHTML = '';
+    document.getElementById('exerciseEmpty').style.display = 'block';
+    return;
+  }
+  document.getElementById('exerciseEmpty').style.display = 'none';
+  el.innerHTML = list.map(e => `
+    <li class="ledger-item">
+      <div class="ledger-emoji">🔥</div>
+      <div class="ledger-mid"><div class="name">${e.name}</div><div class="meta">${e.mins} min</div></div>
+      <div class="ledger-kcal">${e.kcal} <small>kcal</small></div>
+    </li>
+  `).join('');
+}
+document.getElementById('addExerciseBtn').addEventListener('click', ()=>{
+  const type = document.getElementById('exType').value;
+  const mins = Number(document.getElementById('exMins').value);
+  if(!mins) return;
+  CalicoStore.addExercise({ name:type, mins, kcal: Math.round(mins * exFactors[type]) });
+  document.getElementById('exMins').value = '';
+  renderExercise();
+});
+
+renderWeight();
+renderExercise();
+</script>
+</body>
+</html>

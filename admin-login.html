@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calico Admin — Log in</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/admin.css">
+<style>
+  body{ background:var(--jade-dark); display:flex; align-items:center; justify-content:center; min-height:100vh; }
+  .login-card{ width:380px; max-width:92vw; background:var(--paper-card); border-radius:22px; padding:34px 30px; box-shadow:0 24px 60px rgba(0,0,0,0.35); }
+</style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="auth-hero" style="padding-top:0;">
+      <div class="auth-mark"></div>
+      <h1 style="font-size:22px;">Calico Admin</h1>
+      <p>Restricted access — administrator credentials only.</p>
+    </div>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">Admin email</label>
+        <input type="email" id="email" placeholder="admin@calico.app" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Log in to Admin</button>
+    </form>
+    <p class="switch-link"><a href="index.html">← Back to Calico</a></p>
+  </div>
+
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  adminSetAuthed(true);
+  window.location.href = 'admin-dashboard.html';
+});
+</script>
+</body>
+</html>

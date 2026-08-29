@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calico Admin — Dashboard</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="brand"><span class="mark"></span>Calico</div>
+    <div class="admin-tag">Admin panel</div>
+    <nav class="admin-nav">
+      <a href="admin-dashboard.html" data-page="admin-dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg><span>Dashboard</span>
+      </a>
+      <a href="admin-users.html" data-page="admin-users.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><circle cx="17" cy="9" r="2.7"/><path d="M16 14.2c2.5.3 4.5 1.9 4.5 4.3"/></svg><span>Users</span>
+      </a>
+      <a href="admin-foods.html" data-page="admin-foods.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Food Database</span>
+      </a>
+      <a href="admin-ai.html" data-page="admin-ai.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2M8 12h8"/></svg><span>AI Recognition</span>
+      </a>
+      <a href="admin-feedback.html" data-page="admin-feedback.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg><span>Reports &amp; Feedback</span>
+      </a>
+      <a href="admin-recommendations.html" data-page="admin-recommendations.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 015 5c0 2-1 3-2 4s-1.5 1.5-1.5 3h-3c0-1.5-.5-2-1.5-3s-2-2-2-4a5 5 0 015-5z"/><path d="M9.5 18h5M10 21h4"/></svg><span>Meal Recommendations</span>
+      </a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <a href="admin-login.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out
+      </a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <h1>Dashboard</h1>
+        <p>System statistics and engagement at a glance.</p>
+      </div>
+      <div class="admin-whoami">
+        <span class="muted"><span class="dot-status"></span>All systems normal</span>
+      </div>
+    </div>
+
+    <div class="admin-stat-grid" id="statGrid"></div>
+
+    <div class="admin-grid-2">
+      <div class="admin-card">
+        <div class="admin-card-title"><h3>Most tracked foods</h3><span class="see-all">By log/scan volume</span></div>
+        <div class="mini-bar-list" id="trackedFoods"></div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title"><h3>Most popular Myanmar foods</h3><span class="see-all">By favorites &amp; interest</span></div>
+        <div class="mini-bar-list" id="popularFoods"></div>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card-title"><h3>User goals</h3></div>
+      <div class="mini-bar-list" id="goalBreakdown"></div>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card-title">
+        <h3>Recent AI recognition activity</h3>
+        <a href="admin-ai.html" class="see-all" style="color:var(--jade); font-weight:700; font-size:12px;">View all →</a>
+      </div>
+      <div class="table-scroll">
+        <table class="admin-table" id="recentScansTable">
+          <thead><tr><th>User</th><th>Detected items</th><th>Confidence</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card-title">
+        <h3>Open reports & feedback</h3>
+        <a href="admin-feedback.html" class="see-all" style="color:var(--jade); font-weight:700; font-size:12px;">View all →</a>
+      </div>
+      <div class="table-scroll">
+        <table class="admin-table" id="openReportsTable">
+          <thead><tr><th>Type</th><th>User</th><th>Detail</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+<script>
+const stats = AdminStore.stats();
+document.getElementById('statGrid').innerHTML = `
+  <div class="admin-stat-card"><div class="lbl">Total users</div><span class="val num">${stats.totalUsers}</span><div class="delta up">+3 this month</div></div>
+  <div class="admin-stat-card"><div class="lbl">Active users</div><span class="val num">${stats.activeUsers}</span><div class="delta up">${stats.engagement}% engagement</div></div>
+  <div class="admin-stat-card"><div class="lbl">Avg. daily calories</div><span class="val num">${stats.avgKcal}</span><div class="delta">across all users</div></div>
+  <div class="admin-stat-card"><div class="lbl">AI recognition usage</div><span class="val num">${stats.aiUsage}</span><div class="delta up">scans this month</div></div>
+  <div class="admin-stat-card"><div class="lbl">Weight-loss users</div><span class="val num">${stats.lose}</span></div>
+  <div class="admin-stat-card"><div class="lbl">Weight-gain users</div><span class="val num">${stats.gain}</span></div>
+`;
+
+const tracked = AdminStore.mostTrackedFoods(6);
+const maxTracked = Math.max(...tracked.map(p=>p[1]), 1);
+document.getElementById('trackedFoods').innerHTML = tracked.map(([name,count]) => `
+  <div class="mini-bar-row">
+    <span>${name}</span>
+    <div class="mini-bar-track"><div class="mini-bar-fill" style="background:var(--jade); width:${count/maxTracked*100}%;"></div></div>
+    <span class="num" style="text-align:right;">${count}</span>
+  </div>
+`).join('');
+
+const popular = AdminStore.mostPopularMyanmarFoods(6);
+const maxPop = Math.max(...popular.map(p=>p[1]), 1);
+document.getElementById('popularFoods').innerHTML = popular.map(([name,count]) => `
+  <div class="mini-bar-row">
+    <span>${name}</span>
+    <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${count/maxPop*100}%;"></div></div>
+    <span class="num" style="text-align:right;">${count}</span>
+  </div>
+`).join('');
+
+const goalMax = Math.max(stats.lose, stats.gain, stats.maintain, 1);
+document.getElementById('goalBreakdown').innerHTML = `
+  <div class="mini-bar-row"><span>Lose weight</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${stats.lose/goalMax*100}%; background:var(--lacquer);"></div></div><span class="num">${stats.lose}</span></div>
+  <div class="mini-bar-row"><span>Maintain</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${stats.maintain/goalMax*100}%; background:var(--jade);"></div></div><span class="num">${stats.maintain}</span></div>
+  <div class="mini-bar-row"><span>Gain weight</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${stats.gain/goalMax*100}%;"></div></div><span class="num">${stats.gain}</span></div>
+`;
+
+const admin = AdminStore.load();
+document.querySelector('#recentScansTable tbody').innerHTML = admin.scanLogs.slice(0,5).map(log => `
+  <tr>
+    <td>${log.user}</td>
+    <td class="cell-muted">${log.items.join(', ')}</td>
+    <td class="num">${log.confidence}%</td>
+    <td class="cell-muted">${log.date}</td>
+    <td>${log.corrected ? '<span class="badge badge-gold">Corrected</span>' : '<span class="badge badge-active">Confirmed</span>'}</td>
+  </tr>
+`).join('');
+
+const combinedReports = [
+  ...admin.reports.map(r => ({ type:'Food report', user:r.user, detail:`${r.food} — ${r.reason}`, date:r.date, status:r.status })),
+  ...admin.feedback.map(f => ({ type:'Feedback', user:f.user, detail:f.message, date:f.date, status:f.status }))
+].filter(r => r.status === 'open' || r.status === 'new').sort((a,b)=> a.date < b.date ? 1 : -1);
+
+document.querySelector('#openReportsTable tbody').innerHTML = combinedReports.length ? combinedReports.map(r => `
+  <tr>
+    <td><span class="badge badge-muted">${r.type}</span></td>
+    <td>${r.user}</td>
+    <td class="cell-muted">${r.detail}</td>
+    <td class="cell-muted">${r.date}</td>
+    <td><span class="badge badge-warn">${r.status}</span></td>
+  </tr>
+`).join('') : '<tr><td colspan="5" class="cell-muted">Nothing open right now.</td></tr>';
+</script>
+</body>
+</html>

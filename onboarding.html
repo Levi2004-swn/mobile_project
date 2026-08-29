@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calico — Set up your profile</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="app-scroll" style="padding-bottom:24px;">
+    <div class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <span class="eyebrow" id="stepLabel">Step 1 of 5</span>
+      <span style="width:38px;"></span>
+    </div>
+    <div class="step-track">
+      <div class="step-dot is-done" data-dot="1"></div>
+      <div class="step-dot" data-dot="2"></div>
+      <div class="step-dot" data-dot="3"></div>
+      <div class="step-dot" data-dot="4"></div>
+      <div class="step-dot" data-dot="5"></div>
+    </div>
+
+    <div class="screen">
+
+      <!-- STEP 1: Basics -->
+      <section class="step" data-step="1">
+        <div class="step-copy">
+          <span class="eyebrow">About you</span>
+          <h2>Let's start with the basics</h2>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="age">Age</label>
+            <input type="number" id="age" placeholder="28" min="10" max="100">
+          </div>
+          <div class="field">
+            <label for="gender">Gender</label>
+            <select id="gender">
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="height">Height (cm)</label>
+            <input type="number" id="height" placeholder="162">
+          </div>
+          <div class="field">
+            <label for="weight">Weight (kg)</label>
+            <input type="number" id="weight" placeholder="58">
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: Activity -->
+      <section class="step" data-step="2" hidden>
+        <div class="step-copy">
+          <span class="eyebrow">Daily activity</span>
+          <h2>How active is your day?</h2>
+        </div>
+        <div class="chip-group" id="activityChips">
+          <div class="chip" data-val="sedentary">Sedentary — desk job, little exercise</div>
+          <div class="chip" data-val="light">Light — exercise 1–3 days/week</div>
+          <div class="chip" data-val="moderate">Moderate — exercise 3–5 days/week</div>
+          <div class="chip" data-val="active">Active — exercise 6–7 days/week</div>
+          <div class="chip" data-val="athlete">Athlete — very intense training</div>
+        </div>
+      </section>
+
+      <!-- STEP 3: Goal -->
+      <section class="step" data-step="3" hidden>
+        <div class="step-copy">
+          <span class="eyebrow">Your goal</span>
+          <h2>What are you aiming for?</h2>
+        </div>
+        <div class="chip-group" id="goalChips" style="margin-bottom:18px;">
+          <div class="chip" data-val="lose">Lose weight</div>
+          <div class="chip" data-val="maintain">Maintain weight</div>
+          <div class="chip" data-val="gain">Gain weight</div>
+        </div>
+        <div class="field">
+          <label for="targetWeight">Target weight (kg)</label>
+          <input type="number" id="targetWeight" placeholder="53">
+        </div>
+        <div class="field">
+          <label for="meals">Meals per day</label>
+          <select id="meals">
+            <option value="2">2 meals</option>
+            <option value="3" selected>3 meals</option>
+            <option value="4">4 meals</option>
+            <option value="5">5 meals + snacks</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- STEP 4: Preferences -->
+      <section class="step" data-step="4" hidden>
+        <div class="step-copy">
+          <span class="eyebrow">Preferences</span>
+          <h2>Any foods to keep in mind?</h2>
+        </div>
+        <div class="field">
+          <label for="diet">Dietary preference</label>
+          <select id="diet">
+            <option value="none">No restriction</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="vegan">Vegan</option>
+            <option value="halal">Halal</option>
+            <option value="low-carb">Low-carb</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="allergies">Food allergies (optional)</label>
+          <input type="text" id="allergies" placeholder="e.g. peanuts, shellfish">
+        </div>
+        <div class="field">
+          <label for="favorites">Favorite foods (optional)</label>
+          <input type="text" id="favorites" placeholder="e.g. Mohinga, Tea Leaf Salad">
+        </div>
+      </section>
+
+      <!-- STEP 5: Summary -->
+      <section class="step" data-step="5" hidden>
+        <div class="step-copy">
+          <span class="eyebrow">Your plan</span>
+          <h2>Here's what we calculated</h2>
+        </div>
+        <div class="card">
+          <div class="bowl-wrap">
+            <div class="bowl">
+              <svg viewBox="0 0 200 200">
+                <circle class="track" cx="100" cy="100" r="80"></circle>
+                <circle class="fill" id="summaryRing" cx="100" cy="100" r="80" stroke-dasharray="503" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="bowl-center">
+                <span class="kcal num" id="summaryKcal">0</span>
+                <span class="kcal-label">kcal / day</span>
+              </div>
+            </div>
+          </div>
+          <div class="stat-row" style="margin-top:8px;">
+            <div class="stat-pill">
+              <span class="dot" style="background:var(--jade);"></span><span class="lbl">Protein</span>
+              <span class="val num" id="sumProtein">0g</span>
+            </div>
+            <div class="stat-pill">
+              <span class="dot" style="background:var(--marigold);"></span><span class="lbl">Carbs</span>
+              <span class="val num" id="sumCarbs">0g</span>
+            </div>
+            <div class="stat-pill">
+              <span class="dot" style="background:var(--lacquer);"></span><span class="lbl">Fat</span>
+              <span class="val num" id="sumFat">0g</span>
+            </div>
+          </div>
+        </div>
+        <p class="muted">This target is based on your details and activity level. You can fine-tune it anytime from Profile.</p>
+        <div class="disclaimer">Calico avoids extreme or unsafe calorie targets. If you have specific health conditions, please check with a healthcare professional before starting a new eating plan.</div>
+      </section>
+
+      <button class="btn btn-primary" id="nextBtn" style="margin-top:22px;">Continue</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+let step = 1;
+const profile = {};
+
+document.querySelectorAll('#activityChips .chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    document.querySelectorAll('#activityChips .chip').forEach(x=>x.classList.remove('is-active'));
+    c.classList.add('is-active');
+    profile.activity = c.dataset.val;
+  });
+});
+document.querySelectorAll('#goalChips .chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    document.querySelectorAll('#goalChips .chip').forEach(x=>x.classList.remove('is-active'));
+    c.classList.add('is-active');
+    profile.goal = c.dataset.val;
+  });
+});
+
+function showStep(n){
+  document.querySelectorAll('.step').forEach(s=> s.hidden = (Number(s.dataset.step) !== n));
+  document.querySelectorAll('.step-dot').forEach(d=> d.classList.toggle('is-done', Number(d.dataset.dot) <= n));
+  document.getElementById('stepLabel').textContent = `Step ${n} of 5`;
+  document.getElementById('nextBtn').textContent = n === 5 ? 'Go to dashboard' : 'Continue';
+  if(n === 5) renderSummary();
+}
+
+function renderSummary(){
+  profile.age = Number(document.getElementById('age').value) || 28;
+  profile.gender = document.getElementById('gender').value;
+  profile.height = Number(document.getElementById('height').value) || 160;
+  profile.weight = Number(document.getElementById('weight').value) || 55;
+  profile.targetWeight = Number(document.getElementById('targetWeight').value) || profile.weight;
+  profile.meals = Number(document.getElementById('meals').value) || 3;
+  profile.diet = document.getElementById('diet').value;
+  profile.allergies = document.getElementById('allergies').value;
+  profile.favorites = document.getElementById('favorites').value;
+  profile.activity = profile.activity || 'light';
+  profile.goal = profile.goal || 'maintain';
+
+  const kcal = CalicoCalc.dailyGoal(profile);
+  const macros = CalicoCalc.macros(kcal);
+  profile.kcalGoal = kcal;
+  profile.macros = macros;
+
+  document.getElementById('summaryKcal').textContent = kcal;
+  document.getElementById('sumProtein').textContent = macros.protein + 'g';
+  document.getElementById('sumCarbs').textContent = macros.carbs + 'g';
+  document.getElementById('sumFat').textContent = macros.fat + 'g';
+
+  const circumference = 2 * Math.PI * 80;
+  const ring = document.getElementById('summaryRing');
+  ring.setAttribute('stroke-dasharray', circumference);
+  ring.setAttribute('stroke-dashoffset', circumference * 0.25); // stylised preview fill
+}
+
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  if(step < 5){ step++; showStep(step); return; }
+  CalicoStore.saveProfile(profile);
+  window.location.href = 'dashboard.html';
+});
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  if(step > 1){ step--; showStep(step); } else { window.location.href = 'register.html'; }
+});
+</script>
+</body>
+</html>

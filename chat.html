@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calico AI</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  .chat-shell{ display:flex; flex-direction:column; height:100vh; }
+  .chat-scroll{ flex:1; overflow-y:auto; padding:16px 18px 10px; }
+  .chat-input-bar{
+    display:flex; gap:10px; align-items:center;
+    padding:12px 16px calc(env(safe-area-inset-bottom, 0) + 12px);
+    background:var(--paper); border-top:1px solid var(--line);
+  }
+  .chat-input-bar input{
+    flex:1; padding:12px 14px; border-radius:20px; border:1.5px solid var(--line);
+    background:var(--paper-card); font-size:14.5px; outline:none;
+  }
+  .chat-input-bar input:focus{ border-color:var(--jade); }
+  .send-btn{
+    width:42px;height:42px;border-radius:50%; border:none; background:var(--jade); color:var(--paper);
+    display:flex; align-items:center; justify-content:center; flex:none; cursor:pointer;
+  }
+  .quick-row{ display:flex; gap:8px; overflow-x:auto; padding:0 16px 12px; }
+  .quick-row .chip{ white-space:nowrap; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="chat-shell">
+    <div class="topbar">
+      <a href="dashboard.html" class="icon-btn" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="brand" style="font-size:17px;"><span class="ai-avatar"></span>Calico AI</div>
+      <span style="width:38px;"></span>
+    </div>
+
+    <div class="chat-scroll" id="chatScroll">
+      <div class="chat-row">
+        <div class="bubble ai">
+          <div class="ai-tag"><span class="ai-avatar"></span>Calico AI</div>
+          Mingalabar! I'm Calico AI — ask me about calories, Myanmar meals, or what to eat next. My estimates are always approximate, based on typical portion sizes.
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-row" id="quickRow">
+      <div class="chip" data-q="What should I eat for breakfast?">Breakfast ideas</div>
+      <div class="chip" data-q="I have 500 calories left today. What should I eat?">500 kcal left</div>
+      <div class="chip" data-q="Recommend a Myanmar meal for weight loss.">Weight loss meal</div>
+      <div class="chip" data-q="I don't eat seafood. Recommend another meal.">No seafood</div>
+    </div>
+
+    <form class="chat-input-bar" id="chatForm">
+      <input type="text" id="chatInput" placeholder="Ask about a food or a meal…" autocomplete="off">
+      <button type="submit" class="send-btn" aria-label="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+const scroll = document.getElementById('chatScroll');
+const state = CalicoStore.load();
+const today = CalicoStore.today();
+const meals = state.meals[today] || [];
+const kcalGoal = (state.profile && state.profile.kcalGoal) || 2000;
+const eaten = meals.reduce((s,m)=>s+Number(m.kcal||0),0);
+const ctx = { remaining: Math.max(kcalGoal - eaten, 0) };
+
+function addBubble(text, from){
+  const row = document.createElement('div');
+  row.className = 'chat-row' + (from === 'user' ? ' from-user' : '');
+  row.innerHTML = from === 'user'
+    ? `<div class="bubble user">${text}</div>`
+    : `<div class="bubble ai"><div class="ai-tag"><span class="ai-avatar"></span>Calico AI</div>${text}</div>`;
+  scroll.appendChild(row);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+function ask(text){
+  addBubble(text, 'user');
+  setTimeout(()=> addBubble(CalicoAI.reply(text, ctx), 'ai'), 450);
+}
+
+document.getElementById('chatForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const input = document.getElementById('chatInput');
+  if(!input.value.trim()) return;
+  ask(input.value.trim());
+  input.value = '';
+});
+document.querySelectorAll('#quickRow .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=> ask(chip.dataset.q));
+});
+</script>
+</body>
+</html>
